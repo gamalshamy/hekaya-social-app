@@ -4,6 +4,7 @@ import { environment } from '../../../../../environments/environment';
 import { Observable } from 'rxjs';
 import { CommentsResponse } from '../models/comments-response.interface';
 import { CreateCommentResponse } from '../models/create-comment-response.interface';
+import { CommentRepliesResponse } from '../models/comment-replies-response.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +28,6 @@ export class CommentsService {
     );
   }
 
-  // Create Comment
   createComment(postId: string, content?: string, image?: File | null): Observable<CreateCommentResponse> {
     const formData = new FormData();
 
@@ -42,6 +42,17 @@ export class CommentsService {
     return this.http.post<CreateCommentResponse>(
       `${this.apiUrl}/posts/${postId}/comments`,
       formData,
+    );
+  }
+
+  getCommentReplies(postId: string, commentId: string, page = 1, limit = 10): Observable<CommentRepliesResponse> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('limit', limit);
+
+    return this.http.get<CommentRepliesResponse>(
+      `${this.apiUrl}/posts/${postId}/comments/${commentId}/replies`,
+      { params },
     );
   }
 }

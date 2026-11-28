@@ -1,0 +1,92 @@
+<section infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="150" [scrollWindow]="false"
+    [infiniteScrollDisabled]="nextPage() === null || isLoadingReplies() || !!repliesError()" (scrolled)="loadReplies()"
+    class="max-h-80 overflow-y-auto px-3 py-3 scrollbar-hide">
+
+    @if (isLoadingReplies() && replies().length === 0) {
+    <section class="flex flex-col items-center justify-center gap-3 py-8">
+        <span class="size-7 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></span>
+
+        <p class="text-sm text-text-secondary">
+            Loading replies...
+        </p>
+    </section>
+    }
+
+    @if (repliesError()) {
+    <section class="flex flex-col items-center gap-3 py-6 text-center">
+        <i class="fa-solid fa-circle-exclamation text-2xl text-danger"></i>
+
+        <p class="text-sm text-danger">
+            {{ repliesError() }}
+        </p>
+
+        <button type="button" (click)="retry()" [disabled]="isLoadingReplies()"
+            class="rounded-button bg-primary px-4 py-2 text-xs font-medium text-white transition hover:bg-primary-hover disabled:opacity-50">
+            Try Again
+        </button>
+    </section>
+    }
+
+    @if (!isLoadingReplies() && !repliesError() && replies().length === 0) {
+    <section class="py-6 text-center">
+        <p class="text-sm text-text-muted">
+            No replies yet.
+        </p>
+    </section>
+    }
+
+    @if (replies().length > 0) {
+    <ul class="flex flex-col gap-4">
+
+        @for (reply of replies(); track reply._id) {
+        <li class="flex items-start gap-2.5">
+
+            <img [src]="reply.commentCreator.photo" [alt]="reply.commentCreator.name"
+                class="size-9 shrink-0 rounded-full border border-border object-cover" />
+
+            <section class="min-w-0 flex-1">
+
+                <article class="rounded-xl bg-surface-secondary px-3 py-2.5">
+
+                    <header class="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-2xs text-text-primary">
+                            {{ reply.commentCreator.name }}
+                        </h4>
+
+                        <time [attr.datetime]="reply.createdAt" class="text-2xs text-text-muted">
+                            {{ reply.createdAt | date:'short' }}
+                        </time>
+                    </header>
+
+                    <p class="text-[8px] text-text-muted">
+                        @{{ reply.commentCreator.username }}
+                    </p>
+
+                    @if (reply.content) {
+                    <p class="mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-text-primary">
+                        {{ reply.content }}
+                    </p>
+                    }
+
+                    @if (reply.image) {
+                    <img [src]="reply.image" alt="Reply attachment"
+                        class="mt-2 max-h-64 w-full rounded-xl object-contain" />
+                    }
+
+                </article>
+
+            </section>
+        </li>
+        }
+
+    </ul>
+    }
+
+    <!-- Loading More -->
+    @if (isLoadingReplies() && replies().length > 0) {
+    <section class="flex justify-center py-4">
+        <span class="size-5 animate-spin rounded-full border-2 border-primary/20 border-t-primary"></span>
+    </section>
+    }
+
+</section>

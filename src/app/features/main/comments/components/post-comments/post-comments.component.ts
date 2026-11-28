@@ -5,10 +5,11 @@ import { PostComment } from '../../models/comments-response.interface';
 import { CommentsService } from '../../services/comments.service';
 import { CreateCommentResponse } from '../../models/create-comment-response.interface';
 import { CreateCommentComponent } from '../create-comment/create-comment.component';
+import { CommentRepliesComponent } from '../comment-replies/comment-replies.component';
 
 @Component({
   selector: 'app-post-comments',
-  imports: [InfiniteScrollDirective, CreateCommentComponent],
+  imports: [InfiniteScrollDirective, CreateCommentComponent, CommentRepliesComponent],
   templateUrl: './post-comments.component.html',
   styleUrl: './post-comments.component.css',
 })
@@ -25,6 +26,8 @@ export class PostCommentsComponent implements OnInit, OnDestroy {
   readonly commentsError = signal<string | null>(null);
 
   private readonly pageLimit = 10;
+
+  readonly activeRepliesCommentId = signal<string | null>(null);
 
   readonly currentTime = signal(Date.now());
   private refreshInterval?: ReturnType<typeof setInterval>;
@@ -154,5 +157,11 @@ export class PostCommentsComponent implements OnInit, OnDestroy {
     ]);
 
     this.totalComments.update((total) => total + 1);
+  }
+
+  toggleRepliesComments(commentId: string): void {
+    this.activeRepliesCommentId.update((current) =>
+      current === commentId ? null : commentId
+    );
   }
 }
