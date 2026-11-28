@@ -1,0 +1,51 @@
+<section class="flex flex-col gap-3">
+
+    @if (imagePreview()) {
+    <figure class="relative w-fit">
+        <img [src]="imagePreview()" alt="Reply attachment preview"
+            class="max-h-48 max-w-64 rounded-xl border border-border object-cover" />
+
+        <button type="button" (click)="removeImage()"
+            class="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-danger text-white shadow-md transition hover:opacity-80">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </figure>
+    }
+
+    <form (submit)="$event.preventDefault(); createReply()"
+        class="md:flex md:items-end md:gap-2 bg-surface-secondary md:bg-transparent rounded-sm md:rounded-none">
+
+
+        <textarea [value]="replyContent()" (input)="replyContent.set($any($event.target).value)"
+            placeholder="Write a reply..." rows="1"
+            class="max-h-28 min-h-10 w-full resize-none rounded-sm border border-border bg-surface-secondary px-4 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:border-primary"></textarea>
+
+        <div class="flex items-end gap-1 justify-between -mt-2 md:mt-0">
+            <label
+                class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary transition hover:bg-primary-soft hover:text-primary"
+                title="Add image">
+                <i class="fa-regular fa-image text-lg"></i>
+
+                <input type="file" accept="image/*" class="hidden" (change)="onImageSelected($event)" />
+            </label>
+
+            <button type="submit" [disabled]="isSubmitting() || (!replyContent().trim() && !selectedImage())"
+                class="flex size-10 shrink-0 items-center justify-center text-primary transition hover:text-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                title="Send reply">
+                @if (isSubmitting()) {
+                <i class="fa-solid fa-spinner animate-spin"></i>
+                } @else {
+                <i class="fa-solid fa-paper-plane text-lg"></i>
+                }
+            </button>
+        </div>
+
+    </form>
+
+    @if (replyError()) {
+    <p class="text-xs text-danger">
+        {{ replyError() }}
+    </p>
+    }
+
+</section>

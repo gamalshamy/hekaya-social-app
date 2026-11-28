@@ -2,6 +2,10 @@
     [infiniteScrollDisabled]="nextPage() === null || isLoadingReplies() || !!repliesError()" (scrolled)="loadReplies()"
     class="max-h-80 overflow-y-auto px-3 py-3 scrollbar-hide">
 
+    <div class="mb-2">
+        <app-create-reply [postId]="postId()" [commentId]="commentId()" (replyCreated)="onReplyCreated($event)" />
+    </div>
+
     @if (isLoadingReplies() && replies().length === 0) {
     <section class="flex flex-col items-center justify-center gap-3 py-8">
         <span class="size-7 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></span>
@@ -82,7 +86,8 @@
     </ul>
     }
 
-    <!-- Loading More -->
+
+
     @if (isLoadingReplies() && replies().length > 0) {
     <section class="flex justify-center py-4">
         <span class="size-5 animate-spin rounded-full border-2 border-primary/20 border-t-primary"></span>

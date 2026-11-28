@@ -4,12 +4,13 @@ import { CommentRepliesResponse } from '../../models/comment-replies-response.in
 import { CommentsService } from '../../services/comments.service';
 import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
 import { DatePipe } from '@angular/common';
+import { CreateReplyComponent } from '../create-reply/create-reply.component';
 
 type CommentReply = CommentRepliesResponse['data']['replies'][number];
 
 @Component({
   selector: 'app-comment-replies',
-  imports: [InfiniteScrollDirective, DatePipe],
+  imports: [InfiniteScrollDirective, DatePipe, CreateReplyComponent],
   templateUrl: './comment-replies.component.html',
   styleUrl: './comment-replies.component.css',
 })
@@ -92,5 +93,14 @@ export class CommentRepliesComponent implements OnInit {
 
   retry(): void {
     this.loadReplies();
+  }
+
+  onReplyCreated(reply: CommentRepliesResponse['data']['replies'][number]): void {
+    this.replies.update((current) => [
+      ...current,
+      reply,
+    ]);
+
+    this.totalReplies.update((total) => total + 1);
   }
 }
