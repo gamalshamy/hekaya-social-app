@@ -4,10 +4,11 @@ import { finalize } from 'rxjs';
 import { PostCardComponent } from '../../components/post-card/post-card.component';
 import { Post } from '../../models/post.interface';
 import { PostsService } from '../../services/posts.service';
+import { PostCommentsComponent } from '../../comments/components/post-comments/post-comments.component';
 
 @Component({
   selector: 'app-single-post',
-  imports: [PostCardComponent],
+  imports: [PostCardComponent, PostCommentsComponent],
   templateUrl: './single-post.component.html',
   styleUrl: './single-post.component.css',
 })
