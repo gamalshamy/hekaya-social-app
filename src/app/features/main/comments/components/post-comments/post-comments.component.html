@@ -86,16 +86,19 @@
 
                 <footer class="ms-5">
                     <div class="mt-1 flex items-center gap-4">
-                        <span
-                            class="text-xs font-medium text-text-muted cursor-pointer hover:underline hover:text-primary transition-all duration-100">
+                        <button type="button" (click)="toggleCommentLike(comment._id)"
+                            [disabled]="likingCommentIds().has(comment._id)"
+                            class="text-xs font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                            [class.text-primary]="isCommentLiked(comment)"
+                            [class.text-text-muted]="!isCommentLiked(comment)"
+                            [class.hover:text-primary]="!isCommentLiked(comment)">
                             @if (comment.likes.length === 0) {
                             Love
+                            } @else {
+                            ({{ getCommentLikesCount(comment) }})
+                            {{ getCommentLikesCount(comment) === 1 ? 'Love' : 'Loves' }}
                             }
-                            @else if (comment.likes.length > 0){
-                            ({{ comment.likes.length }})
-                            {{ comment.likes.length === 1 ? 'Love' : 'Loves' }}
-                            }
-                        </span>
+                        </button>
 
                         <button (click)="toggleRepliesComments(comment._id)"
                             class="text-xs font-medium text-text-muted cursor-pointer hover:underline hover:text-primary transition-all duration-100">

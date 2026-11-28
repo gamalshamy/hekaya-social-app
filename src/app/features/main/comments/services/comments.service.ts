@@ -6,6 +6,7 @@ import { CommentsResponse } from '../models/comments-response.interface';
 import { CreateCommentResponse } from '../models/create-comment-response.interface';
 import { CommentRepliesResponse } from '../models/comment-replies-response.interface';
 import { CreateReplyResponse } from '../models/create-reply-response.interface';
+import { CommentLikeResponse } from '../models/comment-like-response.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -73,4 +74,13 @@ export class CommentsService {
       formData,
     );
   }
+
+
+  likeComment(postId: string, commentId: string): Observable<CommentLikeResponse> {
+    return this.http.put<CommentLikeResponse>(
+      `${this.apiUrl}/posts/${postId}/comments/${commentId}/like`,
+      {},
+    );
+  }
+
 }

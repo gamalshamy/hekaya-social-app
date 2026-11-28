@@ -6,6 +6,7 @@ import { CommentsService } from '../../services/comments.service';
 import { CreateCommentResponse } from '../../models/create-comment-response.interface';
 import { CreateCommentComponent } from '../create-comment/create-comment.component';
 import { CommentRepliesComponent } from '../comment-replies/comment-replies.component';
+import { AuthService } from '../../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-post-comments',
@@ -15,6 +16,11 @@ import { CommentRepliesComponent } from '../comment-replies/comment-replies.comp
 })
 export class PostCommentsComponent implements OnInit, OnDestroy {
   private readonly commentsService = inject(CommentsService);
+  private readonly authService = inject(AuthService);
+
+  readonly likingCommentIds = signal<Set<string>>(new Set());
+  readonly commentLikeError = signal<string | null>(null);
+
 
   readonly postId = input.required<string>();
 
@@ -28,6 +34,8 @@ export class PostCommentsComponent implements OnInit, OnDestroy {
   private readonly pageLimit = 10;
 
   readonly activeRepliesCommentId = signal<string | null>(null);
+
+
 
   readonly currentTime = signal(Date.now());
   private refreshInterval?: ReturnType<typeof setInterval>;
@@ -163,5 +171,103 @@ export class PostCommentsComponent implements OnInit, OnDestroy {
     this.activeRepliesCommentId.update((current) =>
       current === commentId ? null : commentId
     );
+  }
+
+  isCommentLiked(comment: PostComment): boolean {
+    const userId = this.authService.getCurrentUserId();
+
+    return !!userId && comment.likes.includes(userId);
+  }
+
+  getCommentLikesCount(comment: PostComment): number {
+    return comment.likes.length;
+  }
+
+  toggleCommentLike(commentId: string): void {
+    const userId = this.authService.getCurrentUserId();
+
+    if (!userId) {
+      this.commentLikeError.set('Please login to like comments.');
+      return;
+    }
+
+    if (this.likingCommentIds().has(commentId)) return;
+
+    const comment = this.comments().find(
+      (item) => item._id === commentId,
+    );
+
+    if (!comment) return;
+
+    this.commentLikeError.set(null);
+
+    const previousLikes = [...comment.likes];
+    const wasLiked = previousLikes.includes(userId);
+
+    this.comments.update((current) =>
+      current.map((item) => {
+        if (item._id !== commentId) return item;
+
+        return {
+          ...item,
+          likes: wasLiked
+            ? item.likes.filter((id) => id !== userId)
+            : [...item.likes, userId]
+        };
+      }),
+    );
+
+    this.likingCommentIds.update((current) => {
+      const updated = new Set(current);
+      updated.add(commentId);
+      return updated;
+    });
+
+    this.commentsService
+      .likeComment(this.postId(), commentId)
+      .pipe(
+        finalize(() => {
+          this.likingCommentIds.update((current) => {
+            const updated = new Set(current);
+            updated.delete(commentId);
+            return updated;
+          });
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          const updatedComment = response.data.comment;
+
+          this.comments.update((current) =>
+            current.map((item) =>
+              item._id === commentId
+                ? {
+                  ...item,
+                  likes: updatedComment.likes,
+                }
+                : item,
+            ),
+          );
+        },
+
+        error: (error) => {
+          this.comments.update((current) =>
+            current.map((item) =>
+              item._id === commentId
+                ? {
+                  ...item,
+                  likes: previousLikes,
+                }
+                : item,
+            ),
+          );
+
+          this.commentLikeError.set(
+            error?.error?.message ||
+            error?.error?.errors ||
+            'Unable to update comment like. Please try again.',
+          );
+        },
+      });
   }
 }
