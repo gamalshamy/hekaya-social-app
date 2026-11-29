@@ -1,0 +1,7 @@
+.nav-link.active {
+    color: var(--primary);
+}
+
+.mobile-nav-link.active {
+    color: var(--primary);
+}

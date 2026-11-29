@@ -7,7 +7,7 @@ export const USERS_ROUTES: Routes = [
         pathMatch: "full"
     },
     {
-        path: 'profile',
+        path: 'follow-suggestions',
         loadComponent: () => import('./pages/follow-suggestions/follow-suggestions.component').then((c) => c.FollowSuggestionsComponent),
         title: 'Hekaya | Follow Suggestions'
     },

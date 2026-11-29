@@ -1,0 +1,226 @@
+<!-- Desktop -->
+<header
+    class="hidden lg:block lg:fixed inset-x-0 top-0 z-9999999999 border-b border-border bg-surface/95 backdrop-blur-xl shadow-lg">
+    <nav class="mx-auto py-2 max-w-7xl items-center justify-between px-6 flex">
+        <a routerLink="/timeline" class="flex shrink-0 items-center">
+            @if (themeService.isDarkMode()) {
+            <img src="/branding/hekaya-logo-dark.svg" alt="Hekaya" class="h-9 w-auto" />
+            } @else {
+            <img src="/branding/hekaya-logo-light.svg" alt="Hekaya" class="h-9 w-auto" />
+            }
+        </a>
+
+        <ul class="flex h-full items-center gap-1">
+
+            @for (item of navItems; track item.route) {
+            <li class="">
+                <a [routerLink]="item.route" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: item.route === '/timeline' }"
+                    class="nav-link group relative flex h-full items-center gap-2 px-4 text-sm font-medium text-text-secondary transition-colors hover:text-primary">
+                    @switch (item.icon) {
+                    @case ('home') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 10 9-7 9 7" />
+                        <path d="M5 9v11h14V9" />
+                        <path d="M9 20v-7h6v7" />
+                    </svg>
+                    }
+
+                    @case ('users') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    }
+
+                    @case ('bell') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                    </svg>
+                    }
+
+                    @case ('bookmark') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z" />
+                    </svg>
+                    }
+
+                    @case ('user') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 21a7 7 0 0 1 14 0" />
+                    </svg>
+                    }
+                    }
+
+                    {{ item.label }}
+
+                    <span
+                        class="absolute inset-x-3 -bottom-1 h-px scale-x-0 rounded-full bg-primary transition-transform group-hover:scale-x-100 group-[.active]:scale-x-100">
+                    </span>
+                </a>
+            </li>
+            }
+        </ul>
+
+        <section class="flex items-center gap-3">
+            <!-- Theme Toggle -->
+            <button type="button" (click)="toggleTheme()"
+                class="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-secondary hover:text-primary"
+                title="Toggle theme">
+                @if (themeService.isDarkMode()) {
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                        d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                </svg>
+                } @else {
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+                </svg>
+                }
+            </button>
+
+            <!-- User Menu -->
+            <section class="relative">
+
+                <button type="button" (click)="toggleUserMenu()"
+                    class="flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-surface-secondary">
+                    <img [src]="authService.currentUser()?.photo || '/images/default-avatar.svg'"
+                        [alt]="authService.currentUser()?.name || 'User'"
+                        class="size-9 rounded-full border border-border object-cover" />
+
+                    <svg class="size-4 text-text-secondary transition-transform" [class.rotate-180]="isUserMenuOpen()"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                @if (isUserMenuOpen()) {
+                <section
+                    class="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-card border border-border bg-surface shadow-xl">
+
+                    <section class="border-b border-border p-4">
+                        <p class="font-semibold text-text-primary">
+                            {{ authService.currentUser()?.name }}
+                        </p>
+
+                        <p class="mt-1 text-sm text-text-secondary">
+                            @{{ authService.currentUser()?.username }}
+                        </p>
+                    </section>
+
+                    <section class="p-2">
+
+                        <a routerLink="/profile" (click)="closeUserMenu()"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary transition-colors hover:bg-surface-secondary hover:text-primary">
+                            <span>My Profile</span>
+                        </a>
+
+                        <button type="button" (click)="logout()"
+                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-danger transition-colors hover:bg-danger/10">
+                            <span>Logout</span>
+                        </button>
+
+                    </section>
+                </section>
+                }
+            </section>
+        </section>
+    </nav>
+</header>
+
+<!-- Mobile -->
+<header class="lg:hidden">
+    <section
+        class="fixed top-0 inset-x-0 z-9999999999 flex h-16 items-center justify-between px-5 bg-surface/95 backdrop-blur-xl shadow-md">
+        <a routerLink="/timeline">
+            @if (themeService.isDarkMode()) {
+            <img src="/branding/hekaya-logo-dark.svg" alt="Hekaya" class="h-8 w-auto" />
+            } @else {
+            <img src="/branding/hekaya-logo-light.svg" alt="Hekaya" class="h-8 w-auto" />
+            }
+        </a>
+
+        <button type="button" (click)="toggleTheme()"
+            class="flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-secondary"
+            title="Toggle theme">
+            @if (themeService.isDarkMode()) {
+            <span>☀</span>
+            } @else {
+            <span>☾</span>
+            }
+        </button>
+    </section>
+    <nav class="fixed inset-x-0 bottom-0 z-9999999999 border-t border-border bg-surface/95 backdrop-blur-xl">
+
+        <ul class="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
+            @for (item of mobileNavItems; track item.route) {
+            <li class="flex-1">
+                <a [routerLink]="item.route" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: item.route === '/timeline' }"
+                    class="mobile-nav-link flex flex-col items-center justify-center gap-1 py-2 text-text-muted transition-colors hover:text-primary">
+                    @switch (item.icon) {
+                    @case ('home') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 10 9-7 9 7" />
+                        <path d="M5 9v11h14V9" />
+                        <path d="M9 20v-7h6v7" />
+                    </svg>
+                    }
+
+                    @case ('users') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    }
+
+                    @case ('bell') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                    </svg>
+                    }
+
+                    @case ('bookmark') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z" />
+                    </svg>
+                    }
+
+                    @case ('user') {
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 21a7 7 0 0 1 14 0" />
+                    </svg>
+                    }
+                    }
+
+                    <span class="text-[10px] font-medium">
+                        {{ item.label }}
+                    </span>
+                </a>
+            </li>
+            }
+        </ul>
+    </nav>
+</header>
