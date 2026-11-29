@@ -15,5 +15,10 @@ export const MAIN_ROUTES: Routes = [
         path: 'posts/:postId',
         loadComponent: () => import('./pages/single-post/single-post.component').then((c) => c.SinglePostComponent),
         title: 'Hekaya | Post'
+    },
+    {
+        path: 'notifications',
+        loadComponent: () => import('./notifications/pages/notifications/notifications.component').then((c) => c.NotificationsComponent),
+        title: 'Hekaya | Notifications'
     }
 ]
