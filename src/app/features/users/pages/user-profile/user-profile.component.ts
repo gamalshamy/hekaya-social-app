@@ -4,10 +4,12 @@ import { ProfileUser } from '../../models/user-profile.interface';
 import { UsersService } from '../../services/users.service';
 import { finalize } from 'rxjs';
 import { DatePipe } from '@angular/common';
+import { UserPostsComponent } from '../../components/user-posts/user-posts.component';
+import { FollowSuggestionsSidebarComponent } from '../../components/follow-suggestions-sidebar/follow-suggestions-sidebar.component';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [DatePipe],
+  imports: [DatePipe, UserPostsComponent, FollowSuggestionsSidebarComponent],
   templateUrl: './user-profile.component.html',
   styleUrl: './user-profile.component.css',
 })

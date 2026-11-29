@@ -1,0 +1,71 @@
+<section class="flex flex-col gap-4" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="150"
+    [scrollWindow]="true" [infiniteScrollDisabled]="nextPage() === null || isLoading() || !!error()"
+    (scrolled)="loadPosts()">
+
+    @if (isLoading() && posts().length === 0) {
+    <app-skeleton-post />
+    }
+
+    @if (error() && posts().length === 0) {
+    <section class="flex flex-col items-center rounded-2xl border border-border bg-surface px-5 py-12 text-center">
+        <i class="fa-solid fa-circle-exclamation text-3xl text-danger"></i>
+
+        <h3 class="mt-4 font-semibold text-text-primary">
+            Couldn't load posts
+        </h3>
+
+        <p class="mt-2 text-sm text-text-secondary">
+            {{ error() }}
+        </p>
+
+        <button type="button" (click)="retry()"
+            class="mt-5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">
+            Try again
+        </button>
+    </section>
+    }
+
+    @if (!isLoading() && !error() && posts().length === 0) {
+    <section class="flex flex-col items-center rounded-2xl border border-border bg-surface px-5 py-14 text-center">
+        <span class="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <i class="fa-solid fa-pen-to-square text-2xl"></i>
+        </span>
+
+        <h3 class="mt-4 font-bold text-text-primary">
+            No posts yet
+        </h3>
+
+        <p class="mt-2 max-w-xs text-sm leading-6 text-text-secondary">
+            This user hasn't shared any posts yet.
+        </p>
+    </section>
+    }
+
+    @for (post of posts(); track post._id) {
+    <app-post-card [post]="post" (postShared)="onPostShared($event)" (postDeleted)="onPostDeleted($event)" />
+    }
+
+    @if (isLoading() && posts().length > 0) {
+    <section class="flex items-center justify-center gap-2 py-5 text-sm text-text-secondary">
+        <i class="fa-solid fa-spinner animate-spin text-primary"></i>
+        Loading more posts...
+    </section>
+    }
+
+    @if (error() && posts().length > 0) {
+    <section class="flex flex-col items-center gap-2 py-5">
+        <p class="text-sm text-danger">{{ error() }}</p>
+
+        <button type="button" (click)="retry()" class="text-sm font-semibold text-primary hover:underline">
+            Try again
+        </button>
+    </section>
+    }
+
+    @if (nextPage() === null && posts().length > 0) {
+    <footer class="py-5 text-center text-xs text-text-muted">
+        You've reached the end of posts
+    </footer>
+    }
+
+</section>

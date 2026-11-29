@@ -163,3 +163,14 @@
     </section>
 </section>
 }
+
+@if (!isLoading() && user(); as profile) {
+<section class="mt-6 grid w-full  grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-8">
+    <app-user-posts [userId]="profile._id" />
+    <aside class="hidden min-w-0 lg:block h-full">
+        <div class="sticky top-24">
+            <app-follow-suggestions-sidebar />
+        </div>
+    </aside>
+</section>
+}
