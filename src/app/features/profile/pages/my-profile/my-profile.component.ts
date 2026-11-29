@@ -5,10 +5,11 @@ import { finalize } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RouterLink } from '@angular/router';
+import { MyPostsComponent } from '../../../main/components/my-posts/my-posts.component';
 
 @Component({
   selector: 'app-my-profile',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, MyPostsComponent],
   templateUrl: './my-profile.component.html',
   styleUrl: './my-profile.component.css',
 })

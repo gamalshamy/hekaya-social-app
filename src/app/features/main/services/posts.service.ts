@@ -137,4 +137,15 @@ export class PostsService {
     );
   }
 
+  getPostsFeed(only: 'me' | 'following' | 'all', page = 1, limit = 10): Observable<PostsResponse> {
+    const params = new HttpParams()
+      .set('only', only)
+      .set('page', page)
+      .set('limit', limit);
+
+    return this.http.get<PostsResponse>(
+      `${this.apiUrl}/posts/feed`,
+      { params }
+    );
+  }
 }
