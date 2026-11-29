@@ -185,27 +185,56 @@
 }
 
 <section class="mt-8">
-    <nav class="relative grid max-w-sm grid-cols-2 rounded-2xl bg-surface-secondary/70 p-1 ring-1 ring-border/60">
+    <nav
+        class="relative grid w-full max-w-2xl grid-cols-3 rounded-2xl border border-border/80 bg-surface-secondary/70 p-1 shadow-2xs ring-1 ring-border/50">
 
+        <!-- Sliding Active Pill (3 equal columns) -->
         <span
-            class="absolute inset-y-1 w-[calc(50%-0.25rem)] rounded-xl bg-linear-to-r from-brand-500 to-brand-700 shadow-lg shadow-brand-500/30 transition-[inset-inline-start] duration-300 ease-out"
-            [class.start-1]="activeTab() === 'posts'" [class.start-1/2]="activeTab() === 'saved'"></span>
+            class="pointer-events-none absolute inset-y-1 w-[calc((100%-0.5rem)/3)] rounded-xl bg-linear-to-r from-brand-500 to-brand-700 shadow-md shadow-brand-500/25 transition-all duration-300 ease-out"
+            [class]="
+            activeTab() === 'posts'
+                ? 'start-1'
+                : activeTab() === 'saved'
+                    ? 'start-[calc(33.333333%+0.166667rem)]'
+                    : 'start-[calc(66.666667%+0.083333rem)]'
+        "></span>
 
         <button type="button" (click)="changeTab('posts')"
-            class="relative z-10 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:text-sm"
-            [class.text-white]="activeTab() === 'posts'" [class.text-text-secondary]="activeTab() !== 'posts'"
-            [class.hover:text-text-primary]="activeTab() !== 'posts'">
-            <i class="fa-solid fa-table-cells-large"></i>
-            My Posts
+            class="relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
+            [class]="
+            activeTab() === 'posts'
+                ? 'text-white'
+                : 'text-text-secondary hover:text-text-primary'
+        ">
+            <i class="fa-solid fa-table-cells-large shrink-0 text-xs sm:text-sm"></i>
+            <span class="truncate">My Posts</span>
         </button>
 
         <button type="button" (click)="changeTab('saved')"
-            class="relative z-10 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:text-sm"
-            [class.text-white]="activeTab() === 'saved'" [class.text-text-secondary]="activeTab() !== 'saved'"
-            [class.hover:text-text-primary]="activeTab() !== 'saved'">
-            <i class="fa-solid fa-bookmark"></i>
-            Saved Posts
+            class="relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
+            [class]="
+            activeTab() === 'saved'
+                ? 'text-white'
+                : 'text-text-secondary hover:text-text-primary'
+        ">
+            <i class="fa-solid fa-bookmark shrink-0 text-xs sm:text-sm"></i>
+            <span class="truncate">Saved Posts</span>
         </button>
+
+        <button type="button" (click)="changeTab('follow')"
+            class="relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none active:scale-[0.98] sm:gap-2 sm:px-4 sm:text-sm"
+            [class]="
+            activeTab() === 'follow'
+                ? 'text-white'
+                : 'text-text-secondary hover:text-text-primary'
+        ">
+            <i class="fa-solid fa-user-plus shrink-0 text-xs sm:text-sm"></i>
+            <span class="truncate">
+                <span class="sm:hidden">Friends</span>
+                <span class="hidden sm:inline">Follow Suggestions</span>
+            </span>
+        </button>
+
     </nav>
 
     <section class="mt-5">
@@ -219,6 +248,12 @@
         @if (activeTab() === 'saved') {
         <div class="transition-all duration-300 starting:translate-y-2 starting:opacity-0">
             <app-bookmarks />
+        </div>
+        }
+
+        @if (activeTab() === 'follow') {
+        <div class="transition-all duration-300 starting:translate-y-2 starting:opacity-0">
+            <app-follow-suggestions />
         </div>
         }
 

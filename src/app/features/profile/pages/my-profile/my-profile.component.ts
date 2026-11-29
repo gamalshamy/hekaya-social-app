@@ -7,10 +7,11 @@ import { AuthService } from '../../../auth/services/auth.service';
 import { RouterLink } from '@angular/router';
 import { MyPostsComponent } from '../../../main/components/my-posts/my-posts.component';
 import { BookmarksComponent } from '../../components/bookmarks/bookmarks.component';
+import { FollowSuggestionsComponent } from '../../../users/pages/follow-suggestions/follow-suggestions.component';
 
 @Component({
   selector: 'app-my-profile',
-  imports: [DatePipe, RouterLink, MyPostsComponent, BookmarksComponent],
+  imports: [DatePipe, RouterLink, MyPostsComponent, BookmarksComponent, FollowSuggestionsComponent],
   templateUrl: './my-profile.component.html',
   styleUrl: './my-profile.component.css',
 })
@@ -27,7 +28,7 @@ export class MyProfileComponent implements OnInit {
   readonly isUploadingPhoto = signal(false);
   readonly photoUploadError = signal<string | null>(null);
 
-  readonly activeTab = signal<'posts' | 'saved'>('posts');
+  readonly activeTab = signal<'posts' | 'saved' | 'follow'>('posts');
 
   ngOnInit(): void {
     this.loadProfile();
@@ -127,7 +128,7 @@ export class MyProfileComponent implements OnInit {
       });
   }
 
-  changeTab(tab: 'posts' | 'saved'): void {
+  changeTab(tab: 'posts' | 'saved' | 'follow'): void {
     this.activeTab.set(tab);
   }
 }

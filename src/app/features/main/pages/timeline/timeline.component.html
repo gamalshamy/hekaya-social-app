@@ -1,42 +1,54 @@
-<section class="w-full">
-    <app-timeline-header [isLoading]="isLoading()" [totalPosts]="pagination()?.total ?? null"
-        (refresh)="refreshPosts()"></app-timeline-header>
+<main class=" grid w-full  grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-8">
 
-    <!-- ================= Error ================= -->
-    <app-create-post (postCreated)="loadPosts()"></app-create-post>
+    <section class="w-full">
+        <app-timeline-header [isLoading]="isLoading()" [totalPosts]="pagination()?.total ?? null"
+            (refresh)="refreshPosts()"></app-timeline-header>
+
+        <!-- ================= Error ================= -->
+        <app-create-post (postCreated)="loadPosts()"></app-create-post>
 
 
-    <!-- ================= Error ================= -->
-    @if (error(); as message) {
-    <app-post-error [message]="message" [isRetrying]="isLoading()" (retry)="refreshPosts()"></app-post-error>
-    }
-
-    <!-- ================= Loading Skeleton ================= -->
-    @if (isLoading() && posts().length === 0) {
-    <app-skeleton-post></app-skeleton-post>
-    }
-
-    <!-- ================= Empty State ================= -->
-    @else if (posts().length === 0 && !error()) {
-    <app-empty-state></app-empty-state>
-    }
-
-    <!-- ================= Posts ================= -->
-    @else {
-    <div class="space-y-4" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="150"
-        [scrollWindow]="true" [infiniteScrollDisabled]="!hasMorePosts() || isLoading()" (scrolled)="loadMorePosts()">
-        @for (post of posts(); track post._id) {
-        <app-post-card [post]="post" (postShared)="onPostShared($event)" (postDeleted)="onPostDeleted($event)" />
+        <!-- ================= Error ================= -->
+        @if (error(); as message) {
+        <app-post-error [message]="message" [isRetrying]="isLoading()" (retry)="refreshPosts()"></app-post-error>
         }
-    </div>
 
-    <!-- Footer info -->
-    <!-- @if (pagination(); as p) {
+        <!-- ================= Loading Skeleton ================= -->
+        @if (isLoading() && posts().length === 0) {
+        <app-skeleton-post></app-skeleton-post>
+        }
+
+        <!-- ================= Empty State ================= -->
+        @else if (posts().length === 0 && !error()) {
+        <app-empty-state></app-empty-state>
+        }
+
+        <!-- ================= Posts ================= -->
+        @else {
+        <div class="space-y-4" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="150"
+            [scrollWindow]="true" [infiniteScrollDisabled]="!hasMorePosts() || isLoading()"
+            (scrolled)="loadMorePosts()">
+            @for (post of posts(); track post._id) {
+            <app-post-card [post]="post" (postShared)="onPostShared($event)" (postDeleted)="onPostDeleted($event)" />
+            }
+        </div>
+
+        <!-- Footer info -->
+        <!-- @if (pagination(); as p) {
     <p class="mt-8 text-center text-xs text-text-muted">
         Showing {{ posts().length | number }} of {{ p.total | number }} posts
         @if (p.nextPage) { · more available }
     </p>
     } -->
 
-    }
-</section>
+        }
+    </section>
+
+
+    <aside class="hidden min-w-0 lg:block h-full">
+        <div class="sticky top-24">
+            <app-follow-suggestions-sidebar />
+        </div>
+    </aside>
+
+</main>

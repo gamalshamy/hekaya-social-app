@@ -1,0 +1,140 @@
+<section infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="150" [scrollWindow]="true"
+    [infiniteScrollDisabled]="nextPage() === null || isLoading() || !!error()" (scrolled)="loadSuggestions()"
+    class="flex flex-col gap-4">
+
+    @if (isLoading() && suggestions().length === 0) {
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <article class="flex animate-pulse items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+            <span class="size-12 shrink-0 rounded-full bg-surface-secondary"></span>
+
+            <section class="flex flex-1 flex-col gap-2">
+                <span class="h-3 w-2/3 rounded-full bg-surface-secondary"></span>
+                <span class="h-2 w-1/2 rounded-full bg-surface-secondary"></span>
+            </section>
+
+            <span class="h-8 w-16 rounded-lg bg-surface-secondary"></span>
+        </article>
+        }
+    </section>
+    }
+
+    @if (error() && suggestions().length === 0) {
+    <section class="flex flex-col items-center rounded-2xl border border-danger/20 bg-surface px-5 py-12 text-center">
+        <span class="flex size-14 items-center justify-center rounded-full bg-danger/10 text-danger">
+            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        </span>
+
+        <h3 class="mt-4 font-semibold text-text-primary">
+            Couldn't load suggestions
+        </h3>
+
+        <p class="mt-2 max-w-sm text-sm text-text-secondary">
+            {{ error() }}
+        </p>
+
+        <button type="button" (click)="retry()"
+            class="mt-5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
+            <i class="fa-solid fa-rotate-right mr-2"></i>
+            Try Again
+        </button>
+    </section>
+    }
+
+    @if (!isLoading() && !error() && suggestions().length === 0) {
+    <section class="flex flex-col items-center rounded-2xl border border-border bg-surface px-5 py-14 text-center">
+        <span class="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <i class="fa-solid fa-users text-2xl"></i>
+        </span>
+
+        <h3 class="mt-4 font-bold text-text-primary">
+            No suggestions right now
+        </h3>
+
+        <p class="mt-2 max-w-xs text-sm leading-6 text-text-secondary">
+            We couldn't find anyone to suggest at the moment. Check back later.
+        </p>
+    </section>
+    }
+
+    @if (suggestions().length > 0) {
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        @for (user of suggestions(); track user._id) {
+        <article
+            class="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-3 transition hover:border-primary/30 hover:shadow-card sm:p-4">
+
+            <img [src]="user.photo || '/images/default-avatar.svg'" [alt]="user.name"
+                class="size-12 shrink-0 rounded-full border border-border object-cover" />
+
+            <section class="min-w-0 flex-1">
+                <h3 class="truncate text-sm font-semibold text-text-primary">
+                    {{ user.name }}
+                </h3>
+
+                <p class="mt-0.5 truncate text-xs text-text-secondary">
+                    &#64;{{ user.username }}
+                </p>
+
+                <p class="mt-1.5 text-xs text-text-muted">
+                    {{ user.followersCount }} followers
+                </p>
+
+                @if (user.mutualFollowersCount > 0) {
+                <p class="mt-1 flex items-center gap-1 text-xs text-primary">
+                    <i class="fa-solid fa-user-group"></i>
+                    {{ user.mutualFollowersCount }} mutual
+                    {{ user.mutualFollowersCount === 1 ? 'follower' : 'followers' }}
+                </p>
+                }
+            </section>
+
+
+            <button type="button" (click)="toggleFollow(user)" [disabled]="isFollowLoading(user._id)"
+                class="inline-flex min-w-[100px] shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                [class.bg-primary]="!isFollowing(user._id)" [class.text-white]="!isFollowing(user._id)"
+                [class.hover:bg-primary-hover]="!isFollowing(user._id)"
+                [class.bg-surface-secondary]="isFollowing(user._id)" [class.text-text-secondary]="isFollowing(user._id)"
+                [class.hover:text-danger]="isFollowing(user._id)">
+                @if (isFollowLoading(user._id)) {
+                <i class="fa-solid fa-spinner animate-spin"></i>
+                Please wait
+                } @else if (isFollowing(user._id)) {
+                <i class="fa-solid fa-user-check"></i>
+                Following
+                } @else {
+                <i class="fa-solid fa-user-plus"></i>
+                Follow
+                }
+            </button>
+
+
+        </article>
+        }
+    </section>
+    }
+
+    @if (isLoading() && suggestions().length > 0) {
+    <section class="flex items-center justify-center gap-2 py-5 text-sm text-text-secondary">
+        <i class="fa-solid fa-spinner animate-spin text-primary"></i>
+        Loading more suggestions...
+    </section>
+    }
+
+    @if (error() && suggestions().length > 0) {
+    <section class="flex flex-col items-center gap-2 py-5">
+        <p class="text-sm text-danger">{{ error() }}</p>
+
+        <button type="button" (click)="retry()" class="text-sm font-semibold text-primary transition hover:underline">
+            Try Again
+        </button>
+    </section>
+    }
+
+    @if (nextPage() === null && suggestions().length > 0) {
+    <footer class="flex items-center justify-center gap-2 py-5 text-xs text-text-muted">
+        <i class="fa-solid fa-check-circle"></i>
+        You've reached the end of suggestions
+    </footer>
+    }
+
+</section>

@@ -1,4 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
+import { CreatePostComponent } from '../../components/create-post/create-post.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PostCardComponent } from '../../components/post-card/post-card.component';
 import { PostErrorComponent } from '../../components/post-error/post-error.component';
@@ -7,12 +9,11 @@ import { TimelineHeaderComponent } from '../../components/timeline-header/timeli
 import { Post } from '../../models/post.interface';
 import { PostsPagination } from '../../models/posts-response.interface';
 import { PostsService } from '../../services/posts.service';
-import { CreatePostComponent } from '../../components/create-post/create-post.component';
-import { InfiniteScrollDirective } from 'ngx-infinite-scroll';
+import { FollowSuggestionsSidebarComponent } from '../../../users/components/follow-suggestions-sidebar/follow-suggestions-sidebar.component';
 
 @Component({
   selector: 'app-timeline',
-  imports: [PostErrorComponent, SkeletonPostComponent, EmptyStateComponent, PostCardComponent, TimelineHeaderComponent, CreatePostComponent, InfiniteScrollDirective],
+  imports: [PostErrorComponent, SkeletonPostComponent, EmptyStateComponent, PostCardComponent, TimelineHeaderComponent, CreatePostComponent, InfiniteScrollDirective, FollowSuggestionsSidebarComponent],
   templateUrl: './timeline.component.html',
   styleUrl: './timeline.component.css',
 })

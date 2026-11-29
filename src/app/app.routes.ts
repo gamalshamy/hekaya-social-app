@@ -4,6 +4,7 @@ import { AUTH_ROUTES } from './features/auth/auth.routes';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { MAIN_ROUTES } from './features/main/main.routes';
 import { PROFILE_ROUTES } from './features/profile/profile.routes';
+import { USERS_ROUTES } from './features/users/users.routes';
 
 export const routes: Routes = [
     // {
@@ -23,6 +24,11 @@ export const routes: Routes = [
         path: '',
         component: MainLayoutComponent,
         children: PROFILE_ROUTES
+    },
+    {
+        path: '',
+        component: MainLayoutComponent,
+        children: USERS_ROUTES
     },
     {
         path: '**',

@@ -1,0 +1,93 @@
+<aside class="rounded-2xl border border-border bg-surface p-4 shadow-card">
+    <header class="mb-4 flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-text-primary">
+            Suggested Friends
+        </h2>
+
+        <i class="fa-solid fa-users text-primary"></i>
+    </header>
+
+    @if (isLoading()) {
+    <section class="flex flex-col gap-4 animate-pulse">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+        <article class="flex items-center gap-3">
+            <span class="size-10 shrink-0 rounded-full bg-surface-secondary"></span>
+            <section class="flex-1 space-y-2">
+                <span class="block h-3 w-2/3 rounded-full bg-surface-secondary"></span>
+                <span class="block h-2 w-1/2 rounded-full bg-surface-secondary"></span>
+            </section>
+        </article>
+        }
+    </section>
+    }
+
+    @else if (error()) {
+    <section class="py-5 text-center">
+        <p class="text-xs text-danger">{{ error() }}</p>
+
+        <button type="button" (click)="loadSuggestions()"
+            class="mt-2 text-xs font-semibold text-primary hover:underline">
+            Try again
+        </button>
+    </section>
+    }
+
+    @else if (suggestions().length > 0) {
+    <section class="flex flex-col gap-4">
+        @for (user of suggestions(); track user._id) {
+        <article class="flex min-w-0 items-center gap-2.5">
+
+            <img [src]="user.photo || '/images/default-avatar.svg'" [alt]="user.name"
+                class="size-10 shrink-0 rounded-full border border-border object-cover" />
+
+            <section class="min-w-0 flex-1">
+                <h3 class="truncate text-sm font-semibold text-text-primary">
+                    {{ user.name }}
+                </h3>
+
+                <p class="truncate text-xs text-text-secondary">
+                    &#64;{{ user.username }}
+                </p>
+
+                <p class="mt-1 text-xs text-text-muted">
+                    {{ user.followersCount }} followers
+                </p>
+            </section>
+
+            <button type="button" (click)="toggleFollow(user)" [disabled]="isFollowLoading(user._id)"
+                class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
+                [class.bg-primary]="!isFollowing(user._id)" [class.text-white]="!isFollowing(user._id)"
+                [class.hover:bg-primary-hover]="!isFollowing(user._id)"
+                [class.bg-surface-secondary]="isFollowing(user._id)" [class.text-text-secondary]="isFollowing(user._id)"
+                [class.hover:text-danger]="isFollowing(user._id)">
+                @if (isFollowLoading(user._id)) {
+                <i class="fa-solid fa-spinner animate-spin"></i>
+                } @else if (isFollowing(user._id)) {
+                <i class="fa-solid fa-user-check"></i>
+                Following
+                } @else {
+                <i class="fa-solid fa-user-plus"></i>
+                Follow
+                }
+            </button>
+
+        </article>
+        }
+    </section>
+    }
+
+    @else {
+    <p class="py-5 text-center text-sm text-text-secondary">
+        No suggestions available.
+    </p>
+    }
+
+    <footer class="mt-4 border-t border-border pt-3">
+        <a routerLink="/follow-suggestions"
+            class="flex items-center justify-center gap-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white">
+            See All Suggestions
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+    </footer>
+
+</aside>
