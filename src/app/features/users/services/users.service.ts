@@ -4,6 +4,7 @@ import { environment } from '../../../../environments/environment';
 import { Observable } from 'rxjs';
 import { FollowSuggestionsResponse } from '../models/follow-suggestions.interface';
 import { FollowUserResponse } from '../models/follow-user-response.interface';
+import { UserProfileResponse } from '../models/user-profile.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +28,12 @@ export class UsersService {
     return this.http.put<FollowUserResponse>(
       `${this.apiUrl}/users/${userId}/follow`,
       {}
+    );
+  }
+
+  getUserProfile(userId: string): Observable<UserProfileResponse> {
+    return this.http.get<UserProfileResponse>(
+      `${this.apiUrl}/users/${userId}/profile`
     );
   }
 }

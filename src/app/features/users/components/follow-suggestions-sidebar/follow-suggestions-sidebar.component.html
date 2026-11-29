@@ -37,15 +37,18 @@
         @for (user of suggestions(); track user._id) {
         <article class="flex min-w-0 items-center gap-2.5">
 
-            <img [src]="user.photo || '/images/default-avatar.svg'" [alt]="user.name"
-                class="size-10 shrink-0 rounded-full border border-border object-cover" />
+            <img [routerLink]="['/users', user._id]" [src]="user.photo || '/images/default-avatar.svg'"
+                [alt]="user.name"
+                class="size-10 shrink-0 rounded-full border border-border object-cover cursor-pointer" />
 
             <section class="min-w-0 flex-1">
-                <h3 class="truncate text-sm font-semibold text-text-primary">
+                <h3 [routerLink]="['/users', user._id]"
+                    class="truncate text-sm font-semibold text-text-primary cursor-pointer hover:underline">
                     {{ user.name }}
                 </h3>
 
-                <p class="truncate text-xs text-text-secondary">
+                <p [routerLink]="['/users', user._id]"
+                    class="truncate text-xs text-text-secondary cursor-pointer hover:underline">
                     &#64;{{ user.username }}
                 </p>
 

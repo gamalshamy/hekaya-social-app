@@ -1,10 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { SharedPost } from '../../models/post.interface';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-shared-post',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './shared-post.component.html',
   styleUrl: './shared-post.component.css',
 })

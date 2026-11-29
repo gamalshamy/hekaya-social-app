@@ -17,13 +17,15 @@
 
     <header [routerLink]="['/posts', post()._id]" class="flex items-center gap-3 px-5 pb-4 pt-5 sm:px-6 cursor-pointer">
         <div class="relative shrink-0">
-            <img [src]="post().user.photo" [alt]="post().user.name.trim()" loading="lazy"
+            <img (click)="$event.stopPropagation()" [routerLink]="['/users', post().user._id]" [src]="post().user.photo"
+                [alt]="post().user.name.trim()" loading="lazy"
                 class="size-12 rounded-2xl object-cover ring-1 ring-border" />
         </div>
 
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-                <h3 class="truncate text-sm font-bold text-text-primary">
+                <h3 (click)="$event.stopPropagation()" [routerLink]="['/users', post().user._id]"
+                    class="truncate text-sm font-bold text-text-primary cursor-pointer hover:underline">
                     {{ post().user.name.trim() }}
                 </h3>
 
@@ -46,7 +48,9 @@
                     }
                 </div>
                 }@else {
-                <span class="truncate text-xs text-text-muted">&#64;{{ post().user.username}}</span>
+                <span (click)="$event.stopPropagation()" [routerLink]="['/users', post().user._id]"
+                    class="truncate text-xs text-text-muted cursor-pointer hover:underline">&#64;{{
+                    post().user.username}}</span>
                 }
             </div>
 

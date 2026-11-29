@@ -1,16 +1,18 @@
 <div class="sheet mx-5 mt-5 mb-11 overflow-hidden rounded-2xl border border-border bg-surface-secondary/50 sm:mx-6">
 
     <div class="flex items-center gap-3 border-b border-border/70 px-4 py-3">
-        <img [src]="shared().user.photo" [alt]="shared().user.name.trim()" loading="lazy"
-            class="size-9 rounded-xl object-cover" />
+        <img (click)="$event.stopPropagation()" [routerLink]="['/users', shared().user._id]" [src]="shared().user.photo"
+            [alt]="shared().user.name.trim()" loading="lazy" class="size-9 rounded-xl object-cover cursor-pointer" />
 
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-semibold text-text-primary">
+            <p (click)="$event.stopPropagation()" [routerLink]="['/users', shared().user._id]"
+                class="truncate text-sm font-semibold text-text-primary w-fit cursor-pointer hover:underline">
                 {{ shared().user.name.trim() }}
             </p>
 
             <p class="mt-0.5 truncate text-xs text-text-muted">
-                &#64;{{ shared().user.username }}
+                <span (click)="$event.stopPropagation()" [routerLink]="['/users', shared().user._id]"
+                    class="cursor-pointer hover:underline">&#64;{{ shared().user.username }}</span>
                 <span class="mx-1">·</span>
                 {{ formatPostDate(shared().createdAt) }}
             </p>
