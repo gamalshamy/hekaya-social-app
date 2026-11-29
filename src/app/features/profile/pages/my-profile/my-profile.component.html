@@ -1,0 +1,185 @@
+@if (isLoading()) {
+<section class="animate-pulse space-y-4">
+    <div class="h-48 rounded-2xl bg-surface-secondary"></div>
+    <div class="h-20 rounded-2xl bg-surface-secondary"></div>
+</section>
+}
+
+@if (error() && !isLoading()) {
+<section class="flex flex-col items-center py-16 text-center">
+    <i class="fa-solid fa-circle-exclamation text-3xl text-danger"></i>
+
+    <h2 class="mt-4 font-bold text-text-primary">
+        Couldn't load your profile
+    </h2>
+
+    <p class="mt-2 text-sm text-text-secondary">
+        {{ error() }}
+    </p>
+
+    <button type="button" (click)="retry()"
+        class="mt-5 rounded-button bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">
+        Try again
+    </button>
+</section>
+}
+
+@if (profile(); as user) {
+<section class="overflow-hidden rounded-2xl border border-border bg-surface">
+    @if(user.cover) {
+    <img [src]="user.cover" alt="Profile cover" class="h-48 w-full object-cover" />
+    }
+    @else {
+    <img src="/images/default-cover.png" alt="Profile cover" class="h-48 w-full object-cover" />
+    }
+
+    <section class="p-5">
+        <section class="-mt-16 relative w-fit">
+
+            <img [src]="photoPreview() || user.photo || '/images/default-avatar.svg'" [alt]="user.name"
+                class="size-24 rounded-full border-4 border-surface bg-surface object-cover sm:size-28" />
+
+            <label for="profile-photo"
+                class="absolute bottom-0 right-0 flex size-9 cursor-pointer items-center justify-center rounded-full border-2 border-surface bg-primary text-white shadow-sm transition hover:bg-primary-hover"
+                title="Change profile photo">
+                <i class="fa-solid fa-camera text-sm"></i>
+            </label>
+
+            <input id="profile-photo" type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)" />
+        </section>
+
+        @if (selectedPhoto()) {
+        <section class="mt-4 flex flex-wrap items-center gap-2">
+
+            <button type="button" (click)="cancelPhotoSelection()" [disabled]="isUploadingPhoto()"
+                class="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition hover:bg-surface-secondary disabled:opacity-50">
+                Cancel
+            </button>
+
+            <button type="button" (click)="uploadProfilePhoto()" [disabled]="isUploadingPhoto()"
+                class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60">
+                @if (isUploadingPhoto()) {
+                <i class="fa-solid fa-spinner animate-spin"></i>
+                Uploading...
+                } @else {
+                <i class="fa-solid fa-check"></i>
+                Save Photo
+                }
+            </button>
+        </section>
+        }
+
+        @if (photoUploadError()) {
+        <p class="mt-3 text-sm text-danger">
+            {{ photoUploadError() }}
+        </p>
+        }
+
+
+        <section class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ">
+            <section class="min-w-0">
+                <h1 class="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
+                    {{ user.name }}
+                </h1>
+
+                <p class="mt-1 text-sm text-text-secondary">
+                    &#64;{{ user.username }}
+                </p>
+            </section>
+
+            <a routerLink="/change-password"
+                class="inline-flex w-fit shrink-0 items-center gap-2.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md active:translate-y-0">
+                <i class="fa-solid fa-lock text-xs"></i>
+                Change Password
+            </a>
+
+        </section>
+
+
+        <section class="mt-5 flex flex-wrap gap-6">
+            <p class="text-sm text-text-secondary">
+                <strong class="text-text-primary">{{ user.followersCount }}</strong>
+                Followers
+            </p>
+
+            <p class="text-sm text-text-secondary">
+                <strong class="text-text-primary">{{ user.followingCount }}</strong>
+                Following
+            </p>
+
+            <p class="text-sm text-text-secondary">
+                <strong class="text-text-primary">{{ user.bookmarksCount }}</strong>
+                Bookmarks
+            </p>
+        </section>
+
+        <section class="mt-7 border-t border-border pt-6">
+
+            <header class="mb-5">
+                <h2 class="text-base font-bold text-text-primary">
+                    Personal Information
+                </h2>
+            </header>
+
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <article class="flex items-center gap-3 rounded-xl bg-surface-secondary/60 p-4">
+                    <span
+                        class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                        <i class="fa-regular fa-envelope"></i>
+                    </span>
+
+                    <section class="min-w-0">
+                        <p class="text-xs text-text-muted">Email Address</p>
+                        <p class="mt-1 truncate text-sm font-semibold text-text-primary">
+                            {{ user.email }}
+                        </p>
+                    </section>
+                </article>
+
+                <article class="flex items-center gap-3 rounded-xl bg-surface-secondary/60 p-4">
+                    <span
+                        class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                        <i class="fa-regular fa-calendar"></i>
+                    </span>
+
+                    <section>
+                        <p class="text-xs text-text-muted">Date of Birth</p>
+                        <p class="mt-1 text-sm font-semibold text-text-primary">
+                            {{ user.dateOfBirth | date:'dd MMMM yyyy' }}
+                        </p>
+                    </section>
+                </article>
+
+                <article class="flex items-center gap-3 rounded-xl bg-surface-secondary/60 p-4">
+                    <span
+                        class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+
+                    <section>
+                        <p class="text-xs text-text-muted">Gender</p>
+                        <p class="mt-1 text-sm font-semibold capitalize text-text-primary">
+                            {{ user.gender }}
+                        </p>
+                    </section>
+                </article>
+
+                <article class="flex items-center gap-3 rounded-xl bg-surface-secondary/60 p-4">
+                    <span
+                        class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </span>
+
+                    <section>
+                        <p class="text-xs text-text-muted">Member Since</p>
+                        <p class="mt-1 text-sm font-semibold text-text-primary">
+                            {{ user.createdAt | date:'dd MMMM yyyy' }}
+                        </p>
+                    </section>
+                </article>
+            </section>
+        </section>
+    </section>
+</section>
+
+}

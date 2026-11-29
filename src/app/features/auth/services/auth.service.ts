@@ -8,6 +8,7 @@ import { ChangePasswordRequest } from '../models/change-password.interface';
 import { ApiError } from '../../../shared/models/api-error.interface';
 import { Router } from '@angular/router';
 import { AuthUser } from '../models/auth-user.interface';
+import { ChangePasswordResponse } from '../../profile/models/change-password.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -96,6 +97,17 @@ export class AuthService {
     return this._currentUser()?._id ?? null;
   }
 
+  updateCurrentUserPhoto(photo: string): void {
+    const currentUser = this._currentUser();
+
+    if (!currentUser) return;
+
+    this.saveUser({
+      ...currentUser,
+      photo,
+    });
+  }
+
   signup(data: SignupRequest): Observable<SignupResponse> {
     this._isSigningUp.set(true);
     this._signupError.set(null);
@@ -132,18 +144,23 @@ export class AuthService {
       );
   }
 
-  changePassword(data: ChangePasswordRequest): Observable<unknown> {
+  changePassword(data: ChangePasswordRequest): Observable<ChangePasswordResponse> {
     this._isChangingPassword.set(true);
     this._changePasswordError.set(null);
 
-    return this.http.patch(`${this.apiUrl}/users/change-password`, data)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          this._changePasswordError.set(this.getErrorMessage(error));
-          return throwError(() => error);
-        }),
-        finalize(() => this._isChangingPassword.set(false))
-      );
+    return this.http.patch<ChangePasswordResponse>(
+      `${this.apiUrl}/users/change-password`,
+      data
+    ).pipe(
+      tap((response) => {
+        this.saveToken(response.data.token);
+      }),
+      catchError((error: HttpErrorResponse) => {
+        this._changePasswordError.set(this.getErrorMessage(error));
+        return throwError(() => error);
+      }),
+      finalize(() => this._isChangingPassword.set(false))
+    );
   }
 
   getToken(): string | null {
